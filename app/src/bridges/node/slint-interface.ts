@@ -1,6 +1,6 @@
 /**
- * TypeScript view of the Slint `MainWindow` and globals (`AppState`, `SettingsState`,
- * `TimeReportingState`, `ProjectBoardListState`, `ShellDialogsState`) plus DataTable / Label wire enums in this module, wired from
+ * TypeScript view of the Slint `MainWindow` and globals (`AppState`, `DashboardState`,
+ * `SettingsState`, `TimeReportingState`, `ProjectBoardListState`, `ShellDialogsState`) plus DataTable / Label wire enums in this module, wired from
  * [`ui/main.slint`](../../ui/main.slint) / [`bridges/slint/app-state.slint`](../slint/app-state.slint).
  * Slint enum cases use the same spelling as in `.slint` (camelCase here); wire values are defined
  * once via `slintEnumMembers` so call sites use dot access and unions stay in sync.
@@ -24,6 +24,87 @@ export type SlintSecurityAlertRow = {
   title: string;
   subtitle: string;
   url: string;
+};
+
+/** Maps to `PrBadgeKind` in `dashboard-state.slint`. */
+export const prBadgeKind = slintEnumMembers([
+  "none",
+  "needsYourReview",
+  "authorResponded",
+  "waitingOnAuthor",
+  "noResponse",
+  "approved",
+  "draft",
+] as const);
+export type PrBadgeKind = SlintEnumValues<typeof prBadgeKind>;
+
+/** Maps to `PrStatTone` in `dashboard-state.slint`. */
+export const prStatTone = slintEnumMembers(["neutral", "attention", "success"] as const);
+export type PrStatTone = SlintEnumValues<typeof prStatTone>;
+
+/** Row shape must match `PrTriageRow` in `dashboard-state.slint`. */
+export type SlintPrTriageRow = {
+  number: number;
+  number_label: string;
+  title: string;
+  url: string;
+  author_login: string;
+  age_label: string;
+  badge: PrBadgeKind;
+  badge_label: string;
+  is_draft: boolean;
+  no_response: boolean;
+};
+
+/** Row shape must match `PrTriageGroup` in `dashboard-state.slint`. */
+export type SlintPrTriageGroup = {
+  id: string;
+  label: string;
+  count: number;
+  unanswered_count: number;
+  accent: boolean;
+  expanded: boolean;
+  rows: SlintPrTriageRow[];
+};
+
+/** Row shape must match `PrThemeChoice` in `dashboard-state.slint`. */
+export type SlintPrThemeChoice = {
+  id: string;
+  label: string;
+};
+
+/** Row shape must match `PrTriageStat` in `dashboard-state.slint`. */
+export type SlintPrTriageStat = {
+  value: string;
+  label: string;
+  tone: PrStatTone;
+};
+
+export type DashboardStateHandle = {
+  triage_data_ready: boolean;
+  triage_loading: boolean;
+  triage_load_status: string;
+  triage_total: number;
+  triage_shown: number;
+  triage_stats: slint.ArrayModel<SlintPrTriageStat>;
+  triage_groups: slint.ArrayModel<SlintPrTriageGroup>;
+  triage_theme_choices: slint.ArrayModel<SlintPrThemeChoice>;
+  triage_updated_label: string;
+  move_dialog_open: boolean;
+  move_dialog_pr_number: number;
+  move_dialog_pr_title: string;
+  triage_filter_text: string;
+  triage_only_unanswered: boolean;
+  triage_hide_core_team: boolean;
+  triage_all_expanded: boolean;
+  triage_refresh: () => void;
+  triage_filter_changed: (text: string) => void;
+  triage_only_unanswered_changed: (value: boolean) => void;
+  triage_hide_core_team_changed: (value: boolean) => void;
+  triage_toggle_group: (group_id: string) => void;
+  triage_toggle_all: () => void;
+  triage_row_activated: (url: string) => void;
+  triage_move_to_group: (pr_number: number, theme_id: string) => void;
 };
 
 /** Maps to `DashboardTab` in `app-state.slint`. */
@@ -114,6 +195,11 @@ export type SlintActionListLine = {
 };
 
 export type SettingsStateHandle = {
+  triage_repo_input: string;
+  triage_repo_error: string;
+  triage_repo_edited: (text: string) => void;
+  triage_core_team_input: string;
+  triage_core_team_edited: (text: string) => void;
   settings_init: () => void;
   settings_exited: () => void;
   primer_demo_select_options: slint.ArrayModel<SlintSelectOption>;
@@ -396,6 +482,7 @@ export type MainWindowInstance = {
   Icons: SlintIconsGlobal;
   AppWindow: AppWindowHandle;
   AppState: AppStateHandle;
+  DashboardState: DashboardStateHandle;
   SettingsState: SettingsStateHandle;
   TimeReportingState: TimeReportingStateHandle;
   ProjectBoardListState: ProjectBoardListStateHandle;

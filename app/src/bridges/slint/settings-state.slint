@@ -13,6 +13,13 @@ export global SettingsState {
     in-out property <string> security-alerts-repo-error: "";
     callback security-alerts-repo-edited(string);
 
+    /// PR triage: repository to triage, and the logins treated as maintainers.
+    in-out property <string> triage-repo-input: "";
+    in-out property <string> triage-repo-error: "";
+    callback triage-repo-edited(string);
+    in-out property <string> triage-core-team-input: "";
+    callback triage-core-team-edited(string);
+
     in-out property <string> settings-debug-gh-version: "";
     in-out property <string> settings-debug-rate-limit: "";
     in-out property <string> settings-debug-reset-at: "";

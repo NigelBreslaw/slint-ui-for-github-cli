@@ -12,8 +12,17 @@ import { DeviceFlowAuthOverlay } from "components/DeviceFlowAuthOverlay.slint";
 import { GhCliVersionDialogOverlay } from "components/GhCliVersionDialogOverlay.slint";
 import { NoGhCliDialogOverlay } from "components/NoGhCliDialogOverlay.slint";
 import { ProjectBoardImportOverlay } from "components/ProjectBoardImportOverlay.slint";
+import { PrTriageMoveOverlay } from "components/PrTriageMoveOverlay.slint";
 import { SettingsDebugLoadingOverlay } from "components/SettingsDebugLoadingOverlay.slint";
 import { TimeReportingProjectPickerOverlay } from "components/TimeReportingProjectPickerOverlay.slint";
+import {
+    DashboardState,
+    PrBadgeKind,
+    PrStatTone,
+    PrTriageGroup,
+    PrTriageRow,
+    PrTriageStat,
+} from "../bridges/slint/dashboard-state.slint";
 import { SettingsState } from "../bridges/slint/settings-state.slint";
 import { ShellDialogsState } from "../bridges/slint/shell-dialogs-state.slint";
 import {
@@ -38,7 +47,7 @@ import "../../../packages/primer-slint/assets/fonts/VeraMono.ttf"; // "Bitstream
 
 
 // Export so backend can access the enums and global state.
-export { AppView, AppWindow, Authed, AppState, DashboardTab, DataTableRow, Icons, ProjectBoardItemKind, ProjectBoardListRow, ProjectBoardListState, ProjectRow, ReviewRequestRow, SecurityAlertRow, SettingsState, ShellDialogsState, TimeReportingState, TimeReportingWeekRow }
+export { AppView, AppWindow, Authed, AppState, DashboardState, DashboardTab, DataTableRow, Icons, PrBadgeKind, PrStatTone, PrTriageGroup, PrTriageRow, PrTriageStat, ProjectBoardItemKind, ProjectBoardListRow, ProjectBoardListState, ProjectRow, ReviewRequestRow, SecurityAlertRow, SettingsState, ShellDialogsState, TimeReportingState, TimeReportingWeekRow }
 
 export component MainWindow inherits Window {
 
@@ -153,6 +162,8 @@ export component MainWindow inherits Window {
     TimeReportingProjectPickerOverlay { }
 
     ProjectBoardImportOverlay { }
+
+    PrTriageMoveOverlay { }
 
     SettingsDebugLoadingOverlay { }
 }

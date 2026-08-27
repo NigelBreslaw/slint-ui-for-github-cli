@@ -1,0 +1,417 @@
+import {
+    DashboardState,
+    PrBadgeKind,
+    PrStatTone,
+    PrTriageGroup,
+    PrTriageRow,
+    PrTriageStat,
+} from "../../bridges/slint/dashboard-state.slint";
+import {
+    Button,
+    Checkbox,
+    CounterLabel,
+    Icons,
+    IconButton,
+    IconButtonVariant,
+    Label,
+    LabelSize,
+    LabelVariant,
+    PrimerTextInput,
+    Size,
+    Spinner,
+} from "../../../../packages/primer-slint/primer.slint";
+import { LayoutTokens, PrimerColors } from "../../../../packages/primer-slint/tokens.slint";
+
+/// One summary tile: a large figure over a caption, tinted by `tone`.
+component StatTile inherits Rectangle {
+    in property <string> value;
+    in property <string> label;
+    in property <PrStatTone> tone;
+
+    horizontal-stretch: 1;
+    min-width: 140px;
+    background: PrimerColors.bgColor-muted;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: PrimerColors.borderColor-muted;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 2px;
+        alignment: start;
+
+        Text {
+            text: root.value;
+            font-size: 22px;
+            font-weight: LayoutTokens.base-text-weight-semibold;
+            color: root.tone == PrStatTone.attention
+                ? PrimerColors.fgColor-attention
+                : root.tone == PrStatTone.success
+                    ? PrimerColors.fgColor-success
+                    : PrimerColors.fgColor-default;
+            accessible-role: none;
+        }
+
+        Text {
+            text: root.label;
+            font-size: LayoutTokens.text-body-size-small;
+            color: PrimerColors.fgColor-muted;
+            wrap: word-wrap;
+            accessible-role: none;
+        }
+    }
+
+    accessible-role: text;
+    accessible-label: root.value + " " + root.label;
+}
+
+/// A pull request line: number, title, author, age, then state badges.
+component TriageRowItem inherits Rectangle {
+    in property <PrTriageRow> entry;
+    in property <bool> show-divider: true;
+
+    /// The primary badge; `draft` is rendered separately so a row can show both, as in
+    /// "no response" + "draft".
+    property <bool> has-primary: root.entry.badge != PrBadgeKind.none && root.entry.badge != PrBadgeKind.draft;
+    property <LabelVariant> primary-variant: root.entry.badge == PrBadgeKind.needsYourReview
+        ? LabelVariant.accent
+        : root.entry.badge == PrBadgeKind.authorResponded
+            ? LabelVariant.success
+            : root.entry.badge == PrBadgeKind.approved
+                ? LabelVariant.success
+                : root.entry.badge == PrBadgeKind.waitingOnAuthor
+                    ? LabelVariant.severe
+                    : LabelVariant.attention;
+
+    // `line` already includes its own padding; adding to it double-counts and inflates the row.
+    height: line.preferred-height;
+    background: ta.has-hover ? PrimerColors.bgColor-muted : transparent;
+
+    if root.show-divider: Rectangle {
+        y: 0;
+        height: 1px;
+        width: 100%;
+        background: PrimerColors.borderColor-muted;
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            DashboardState.triage-row-activated(root.entry.url);
+        }
+    }
+
+    line := HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+        spacing: 12px;
+
+        Text {
+            text: root.entry.number-label;
+            width: 62px;
+            font-family: "Bitstream Vera Sans Mono";
+            font-size: LayoutTokens.text-body-size-small;
+            color: PrimerColors.fgColor-muted;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+
+        Text {
+            text: root.entry.title;
+            horizontal-stretch: 1;
+            font-size: LayoutTokens.text-body-size-small;
+            color: PrimerColors.fgColor-default;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+
+        Text {
+            text: root.entry.author-login;
+            width: 110px;
+            font-size: LayoutTokens.text-body-size-small;
+            color: PrimerColors.fgColor-muted;
+            overflow: elide;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+
+        Text {
+            text: root.entry.age-label;
+            width: 44px;
+            horizontal-alignment: right;
+            font-size: LayoutTokens.text-body-size-small;
+            color: PrimerColors.fgColor-subtle;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+
+        HorizontalLayout {
+            width: 150px;
+            spacing: 6px;
+            alignment: end;
+
+            if root.has-primary: Label {
+                text: root.entry.badge-label;
+                variant: root.primary-variant;
+                size: LabelSize.small;
+            }
+
+            if root.entry.is-draft: Label {
+                text: "draft";
+                variant: LabelVariant.secondary;
+                size: LabelSize.small;
+            }
+        }
+
+        IconButton {
+            size: Size.small;
+            variant: IconButtonVariant.invisible;
+            icon-source: Icons.kebab_horizontal;
+            accessible-role: button;
+            accessible-label: "Move #" + root.entry.number + " to another group";
+            clicked => {
+                DashboardState.open-move-dialog(root.entry.number, root.entry.title);
+            }
+        }
+    }
+
+    accessible-role: button;
+    accessible-label: root.entry.number-label + " " + root.entry.title + ", " + root.entry.author-login
+        + ", " + root.entry.age-label + (root.entry.badge-label != "" ? ", " + root.entry.badge-label : "")
+        + (root.entry.is-draft ? ", draft" : "");
+    accessible-action-default => {
+        DashboardState.triage-row-activated(root.entry.url);
+    }
+}
+
+/// A theme group: a clickable header with counts, and its rows when expanded.
+component TriageGroup inherits Rectangle {
+    in property <PrTriageGroup> group;
+
+    background: PrimerColors.bgColor-inset;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: root.group.accent ? PrimerColors.borderColor-success-emphasis : PrimerColors.borderColor-muted;
+
+    VerticalLayout {
+        header := Rectangle {
+            height: 44px;
+            background: header-ta.has-hover ? PrimerColors.bgColor-muted : transparent;
+
+            header-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    DashboardState.triage-toggle-group(root.group.id);
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+
+                Image {
+                    source: root.group.expanded ? Icons.chevron_down : Icons.chevron_right;
+                    colorize: PrimerColors.fgColor-muted;
+                    width: 16px;
+                    height: 16px;
+                    y: (parent.height - self.height) / 2;
+                }
+
+                Text {
+                    text: root.group.label;
+                    font-size: LayoutTokens.text-body-size-small;
+                    font-weight: LayoutTokens.base-text-weight-semibold;
+                    color: PrimerColors.fgColor-default;
+                    vertical-alignment: center;
+                    accessible-role: none;
+                }
+
+                Text {
+                    text: root.group.count;
+                    font-size: LayoutTokens.text-body-size-small;
+                    color: PrimerColors.fgColor-subtle;
+                    vertical-alignment: center;
+                    accessible-role: none;
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+                }
+
+                if root.group.unanswered-count > 0: Label {
+                    text: root.group.unanswered-count + " unanswered";
+                    variant: LabelVariant.attention;
+                    size: LabelSize.small;
+                    y: (parent.height - self.height) / 2;
+                }
+            }
+
+            accessible-role: button;
+            accessible-label: root.group.label + ", " + root.group.count + " pull requests"
+                + (root.group.unanswered-count > 0 ? ", " + root.group.unanswered-count + " unanswered" : "");
+            accessible-expanded: root.group.expanded;
+            accessible-action-default => {
+                DashboardState.triage-toggle-group(root.group.id);
+            }
+        }
+
+        if root.group.expanded: VerticalLayout {
+            for pr in root.group.rows: TriageRowItem {
+                entry: pr;
+                show-divider: true;
+            }
+        }
+    }
+}
+
+export component PrTriage {
+    width: 100%;
+    height: 100%;
+
+    VerticalLayout {
+        spacing: 14px;
+
+        VerticalLayout {
+            spacing: 2px;
+
+            Text {
+                text: "PR Triage";
+                font-size: 20px;
+                font-weight: LayoutTokens.base-text-weight-semibold;
+                color: PrimerColors.fgColor-default;
+            }
+
+            Text {
+                text: DashboardState.triage-updated-label;
+                font-size: LayoutTokens.text-body-size-small;
+                color: PrimerColors.fgColor-subtle;
+            }
+
+            Text {
+                text: DashboardState.triage-total == 1
+                    ? "1 open pull request, grouped by theme. Amber marks anything nobody — not a maintainer, not a bot — has commented on or reviewed yet."
+                    : DashboardState.triage-total + " open pull requests, grouped by theme. Amber marks anything nobody — not a maintainer, not a bot — has commented on or reviewed yet.";
+                font-size: LayoutTokens.text-body-size-small;
+                color: PrimerColors.fgColor-muted;
+                wrap: word-wrap;
+            }
+        }
+
+        if DashboardState.triage-data-ready: HorizontalLayout {
+            spacing: 10px;
+
+            for stat in DashboardState.triage-stats: StatTile {
+                value: stat.value;
+                label: stat.label;
+                tone: stat.tone;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 10px;
+
+            PrimerTextInput {
+                horizontal-stretch: 1;
+                label-text: "Filter pull requests";
+                label-visually-hidden: true;
+                placeholder: "Filter by title, author, or PR number…";
+                text: DashboardState.triage-filter-text;
+                size: Size.medium;
+                edited(text) => {
+                    DashboardState.triage-filter-changed(text);
+                }
+            }
+
+            Checkbox {
+                label: "Only unanswered";
+                checked: DashboardState.triage-only-unanswered;
+                y: (parent.height - self.height) / 2;
+                toggled => {
+                    DashboardState.triage-only-unanswered-changed(self.checked);
+                }
+            }
+
+            Checkbox {
+                label: "Hide core team";
+                checked: DashboardState.triage-hide-core-team;
+                y: (parent.height - self.height) / 2;
+                toggled => {
+                    DashboardState.triage-hide-core-team-changed(self.checked);
+                }
+            }
+
+            Button {
+                label: DashboardState.triage-all-expanded ? "Collapse all" : "Expand all";
+                size: Size.medium;
+                clicked => {
+                    DashboardState.triage-toggle-all();
+                }
+            }
+
+            // Deliberately always enabled: a refresh in flight must not stop you asking for a
+            // newer one (`refreshPrTriage` generation-guards the stale reply). `loading` is not
+            // used either — it swaps the label for a spinner and shrinks the button, jumping the
+            // toolbar; the "Updating…" label carries that state instead.
+            Button {
+                label: "Refresh";
+                size: Size.medium;
+                clicked => {
+                    DashboardState.triage-refresh();
+                }
+            }
+        }
+
+        if DashboardState.triage-load-status != "": HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+
+            if DashboardState.triage-loading: Spinner {
+                size: Size.small;
+            }
+
+            Text {
+                text: DashboardState.triage-load-status;
+                color: PrimerColors.fgColor-muted;
+                wrap: word-wrap;
+                vertical-alignment: center;
+            }
+        }
+
+        if DashboardState.triage-data-ready && DashboardState.triage-shown == 0: Text {
+            text: DashboardState.triage-total == 0
+                ? "No open pull requests in this repository."
+                : "No pull requests match the current filters.";
+            color: PrimerColors.fgColor-muted;
+            font-size: LayoutTokens.text-body-size-small;
+            wrap: word-wrap;
+        }
+
+        Rectangle {
+            vertical-stretch: 1;
+            width: 100%;
+            min-height: 120px;
+            clip: true;
+
+            flick := Flickable {
+                width: parent.width;
+                height: parent.height;
+                viewport-width: self.width;
+                viewport-height: groups.preferred-height;
+
+                groups := VerticalLayout {
+                    width: flick.width;
+                    spacing: 10px;
+                    alignment: start;
+
+                    for group in DashboardState.triage-groups: TriageGroup {
+                        group: group;
+                    }
+                }
+            }
+        }
+    }
+}

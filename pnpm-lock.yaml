@@ -21,6 +21,9 @@ catalogs:
     slint-ui:
       specifier: 1.17.0
       version: 1.17.0
+    slint-ui-dev:
+      specifier: 1.17.0
+      version: 1.17.0
     typescript:
       specifier: 6.0.3
       version: 6.0.3
@@ -58,7 +61,7 @@ importers:
         version: link:../packages/slint-bridge-kit
       slint-ui:
         specifier: 'catalog:'
-        version: 1.17.0
+        version: 1.17.0(slint-ui-dev@1.17.0)
     devDependencies:
       '@types/better-sqlite3':
         specifier: 7.6.13
@@ -75,6 +78,9 @@ importers:
       oxlint:
         specifier: 'catalog:'
         version: 1.65.0
+      slint-ui-dev:
+        specifier: 'catalog:'
+        version: 1.17.0(slint-ui@1.17.0)
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -86,7 +92,7 @@ importers:
         version: link:../../slint-bridge-kit
       slint-ui:
         specifier: 'catalog:'
-        version: 1.17.0
+        version: 1.17.0(slint-ui-dev@1.17.0)
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -124,7 +130,7 @@ importers:
         version: link:../../slint-bridge-kit
       slint-ui:
         specifier: 'catalog:'
-        version: 1.17.0
+        version: 1.17.0(slint-ui-dev@1.17.0)
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -1007,6 +1013,38 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@slint-ui/slint-ui-dev-binary-darwin-arm64@1.17.0':
+    resolution: {integrity: sha512-n7Xhy4OJ0fLckk9NBaVI6AwbnSMRn9U2ggw3ZfJvQKk0+icsAISYLnpCWEA8VM6BdFTvi4WAmOlwy7w658iCbg==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@slint-ui/slint-ui-dev-binary-linux-arm64-gnu@1.17.0':
+    resolution: {integrity: sha512-vJqfqjHNxXDrc8P49Sxk9ZvfRaOll/kSZk3KkN7aDeP35IHR+CxTD/t+QaFj4072NYHoZ37xlBu7Opbtr4k4CQ==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@slint-ui/slint-ui-dev-binary-linux-x64-gnu@1.17.0':
+    resolution: {integrity: sha512-qdAJfVghl33OkHOgbIJRp6vTk1SXH65cmk/t+ilU6pDLC8tbPNa1zz/g3rLg6R1LAvyNsdbRmo5pdYtp4/qeJg==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@slint-ui/slint-ui-dev-binary-win32-arm64-msvc@1.17.0':
+    resolution: {integrity: sha512-4TcjJqZQjnY/heyyd83KH89Uqlua4gS2Pf3hJ2GG4RaJxQZZyBS2/GHEFJObyGfhzm5ZSJiIQ/LETWiyQeBlnw==}
+    engines: {node: '>= 10'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@slint-ui/slint-ui-dev-binary-win32-x64-msvc@1.17.0':
+    resolution: {integrity: sha512-LTbIhf4cQAZM6m38uQRLC4Cz93KwXyk9xFn0jNGAuWB8daefl2Zv2t7Br55oCS2VZcFR3wy6titjlvkktCv97w==}
+    engines: {node: '>= 10'}
+    cpu: [x64]
+    os: [win32]
+
   '@tybys/wasm-util@0.10.2':
     resolution: {integrity: sha512-RoBvJ2X0wuKlWFIjrwffGw1IqZHKQqzIchKaadZZfnNpsAYp2mM0h36JtPCjNDAHGgYez/15uMBpfGwchhiMgg==}
 
@@ -1525,6 +1563,11 @@ packages:
 
   simple-get@4.0.1:
     resolution: {integrity: sha512-brv7p5WgH0jmQJr1ZDDfKDOSeWWg+OVypG99A/5vYGPqJ6pxiaHLy8nxtFjBA7oMa01ebA9gfh1uMCFqOuXxvA==}
+
+  slint-ui-dev@1.17.0:
+    resolution: {integrity: sha512-q8nuf73HP6Wi7yWs2lwmiRJ6CVqPixQmJ5oHo7Tl6zM1lV2ZzuljZ3T/en0/95RVa43E9Pw1kWjth9uJy5y+Ww==}
+    peerDependencies:
+      slint-ui: 1.17.0
 
   slint-ui@1.17.0:
     resolution: {integrity: sha512-mJou0eiL9CCcy6cTdZKP97IUc23eTgm1Li5UuysgBLX4ueLiOWb/rziuduTlgdZVHFWwQnp2abAvuFdM78CdKw==}
@@ -2126,6 +2169,21 @@ snapshots:
   '@slint-ui/slint-ui-binary-win32-x64-msvc@1.17.0':
     optional: true
 
+  '@slint-ui/slint-ui-dev-binary-darwin-arm64@1.17.0':
+    optional: true
+
+  '@slint-ui/slint-ui-dev-binary-linux-arm64-gnu@1.17.0':
+    optional: true
+
+  '@slint-ui/slint-ui-dev-binary-linux-x64-gnu@1.17.0':
+    optional: true
+
+  '@slint-ui/slint-ui-dev-binary-win32-arm64-msvc@1.17.0':
+    optional: true
+
+  '@slint-ui/slint-ui-dev-binary-win32-x64-msvc@1.17.0':
+    optional: true
+
   '@tybys/wasm-util@0.10.2':
     dependencies:
       tslib: 2.8.1
@@ -2660,13 +2718,24 @@ snapshots:
       once: 1.4.0
       simple-concat: 1.0.1
 
-  slint-ui@1.17.0:
+  slint-ui-dev@1.17.0(slint-ui@1.17.0):
+    dependencies:
+      slint-ui: 1.17.0(slint-ui-dev@1.17.0)
+    optionalDependencies:
+      '@slint-ui/slint-ui-dev-binary-darwin-arm64': 1.17.0
+      '@slint-ui/slint-ui-dev-binary-linux-arm64-gnu': 1.17.0
+      '@slint-ui/slint-ui-dev-binary-linux-x64-gnu': 1.17.0
+      '@slint-ui/slint-ui-dev-binary-win32-arm64-msvc': 1.17.0
+      '@slint-ui/slint-ui-dev-binary-win32-x64-msvc': 1.17.0
+
+  slint-ui@1.17.0(slint-ui-dev@1.17.0):
     optionalDependencies:
       '@slint-ui/slint-ui-binary-darwin-arm64': 1.17.0
       '@slint-ui/slint-ui-binary-linux-arm64-gnu': 1.17.0
       '@slint-ui/slint-ui-binary-linux-x64-gnu': 1.17.0
       '@slint-ui/slint-ui-binary-win32-arm64-msvc': 1.17.0
       '@slint-ui/slint-ui-binary-win32-x64-msvc': 1.17.0
+      slint-ui-dev: 1.17.0(slint-ui@1.17.0)
 
   smol-toml@1.6.1: {}
 

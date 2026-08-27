@@ -11,6 +11,7 @@ import {
     UnderlineNavItem,
 } from "../../../../packages/primer-slint/primer.slint";
 import { LayoutTokens, PrimerColors, Size } from "../../../../packages/primer-slint/tokens.slint";
+import { PrTriage } from "pr-triage.slint";
 
 export component Dashboard {
     width: 100%;
@@ -49,78 +50,9 @@ export component Dashboard {
             }
         }
 
-        if AppState.dashboard-active-tab == DashboardTab.itemsToReview: VerticalLayout {
-            spacing: 12px;
+        if AppState.dashboard-active-tab == DashboardTab.itemsToReview: PrTriage {
             width: 100%;
             height: 100%;
-
-            Text {
-                text: "Review requests";
-                font-size: LayoutTokens.text-body-size-medium;
-                font-weight: LayoutTokens.base-text-weight-semibold;
-                color: PrimerColors.fgColor-subtle;
-            }
-
-            if AppState.review-requests-total > 0: Banner {
-                width: 100%;
-                variant: BannerVariant.info;
-                title: "Open reviews";
-                description: AppState.review-requests-total == 1 ? "1 pull request is waiting on your review." : AppState.review-requests-total + " pull requests are waiting on your review.";
-            }
-
-            if AppState.review-requests-load-status == "Loading review requests…": HorizontalLayout {
-                spacing: 10px;
-                alignment: start;
-
-                Spinner {
-                    size: Size.small;
-                }
-            }
-
-            if AppState.review-requests-load-status != "" && AppState.review-requests-load-status != "Loading review requests…": Text {
-                text: AppState.review-requests-load-status;
-                color: PrimerColors.fgColor-muted;
-                wrap: word-wrap;
-            }
-
-            Rectangle {
-                vertical-stretch: 1;
-                width: 100%;
-                min-height: 120px;
-                clip: true;
-
-                review-flick := Flickable {
-                    width: parent.width;
-                    height: parent.height;
-                    viewport-width: self.width;
-                    viewport-height: review-banners.preferred-height;
-
-                    review-banners := VerticalLayout {
-                        width: review-flick.width;
-                        spacing: 10px;
-
-                        for row in AppState.review-requests-model: Banner {
-                            width: 100%;
-                            variant: BannerVariant.warning;
-                            hide-title: true;
-                            title: row.author_login != ""
-                                ? row.author_login + " requested your review on this pull request. " + row.repo_label + " · " + row.title
-                                : "Someone requested your review on this pull request. " + row.repo_label + " · " + row.title;
-                            description-emphasis: row.author_login;
-                            description: row.author_login != ""
-                                ? " requested your review on this pull request."
-                                : "Someone requested your review on this pull request.";
-                            subtitle: row.repo_label + " · " + row.title;
-                            // actions-trailing: true;
-                            primary-action-label: "Add your review";
-                            primary-action-variant: ButtonVariant.primary;
-                            primary-action => {
-                                AppState.open_project_url(row.url);
-                            }
-                        }
-                    }
-                }
-            }
         }
 
         if AppState.dashboard-active-tab == DashboardTab.securityAlerts: VerticalLayout {
