@@ -1,0 +1,105 @@
+/// PR triage state for the dashboard's "Items to review" tab.
+///
+/// Themes group vertically (`PrTriageGroup`); the per-row triage state computed in the backend
+/// becomes the row badge, the group's "unanswered" pill, and the summary tiles. Assembled by
+/// `backend/dashboard/pr-triage-groups.ts` and applied in `backend/dashboard/dashboard-ui.ts`.
+
+export enum PrBadgeKind {
+    none,
+    needsYourReview,
+    authorResponded,
+    waitingOnAuthor,
+    noResponse,
+    approved,
+    draft,
+}
+
+export enum PrStatTone {
+    neutral,
+    attention,
+    success,
+}
+
+export struct PrTriageRow {
+    number: int,
+    /// `#12823`, rendered in the leading monospace column.
+    number-label: string,
+    title: string,
+    url: string,
+    author-login: string,
+    /// `201d`, `8h`, `now`.
+    age-label: string,
+    badge: PrBadgeKind,
+    /// Empty when `badge == PrBadgeKind.none`.
+    badge-label: string,
+    is-draft: bool,
+    no-response: bool,
+}
+
+export struct PrTriageGroup {
+    id: string,
+    label: string,
+    count: int,
+    /// Rows nobody outside the author has responded to; drives the amber pill.
+    unanswered-count: int,
+    /// Set on the viewer's own pull requests, which are pinned first and highlighted.
+    accent: bool,
+    expanded: bool,
+    rows: [PrTriageRow],
+}
+
+export struct PrThemeChoice {
+    id: string,
+    label: string,
+}
+
+export struct PrTriageStat {
+    value: string,
+    label: string,
+    tone: PrStatTone,
+}
+
+export global DashboardState {
+    in-out property <bool> triage-data-ready: false;
+    /// True only while a fetch is in flight, so an error stops the spinner instead of spinning forever.
+    in-out property <bool> triage-loading: false;
+    in-out property <string> triage-load-status: "";
+    /// Open pull requests before the toolbar filters are applied.
+    in-out property <int> triage-total: 0;
+    /// Rows surviving the toolbar filters.
+    in-out property <int> triage-shown: 0;
+    in property <[PrTriageStat]> triage-stats;
+    in property <[PrTriageGroup]> triage-groups;
+    /// Theme choices for the row "Move to group…" dialog.
+    in property <[PrThemeChoice]> triage-theme-choices;
+    /// `Updated 4 min ago`, from the persisted snapshot's timestamp; empty when never fetched.
+    in-out property <string> triage-updated-label: "";
+
+    /// "Move to group…" dialog, driven from a row's overflow button.
+    in-out property <bool> move-dialog-open: false;
+    in-out property <int> move-dialog-pr-number: 0;
+    in-out property <string> move-dialog-pr-title: "";
+
+    in-out property <string> triage-filter-text: "";
+    in-out property <bool> triage-only-unanswered: false;
+    in-out property <bool> triage-hide-core-team: false;
+    in-out property <bool> triage-all-expanded: false;
+
+    callback triage-refresh();
+    callback triage-filter-changed(string);
+    callback triage-only-unanswered-changed(bool);
+    callback triage-hide-core-team-changed(bool);
+    /// Group id from `PrTriageGroup.id`.
+    callback triage-toggle-group(string);
+    callback triage-toggle-all();
+    callback triage-row-activated(string);
+    /// Pins a pull request to a theme; empty `theme-id` clears the pin.
+    callback triage-move-to-group(int, string);
+
+    /// Opens the "Move to group…" dialog for one pull request.
+    public function open-move-dialog(pr-number: int, title: string) {
+        self.move-dialog-pr-number = pr-number;
+        self.move-dialog-pr-title = title;
+        self.move-dialog-open = true;
+    }
+}

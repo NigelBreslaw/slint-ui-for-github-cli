@@ -8,12 +8,14 @@ import {
   dataTableIconTint,
   labelSize,
   labelVariant,
+  prBadgeKind,
+  prStatTone,
   projectBoardItemKind,
 } from "./slint-interface.ts";
 
 /**
  * Runtime checks on `slintEnumMembers` objects so wire strings stay aligned with
- * Slint enums in `app-state.slint` and `project-board-list-state.slint` (see slint-interface.ts).
+ * Slint enums in `app-state.slint`, `dashboard-state.slint`, and `project-board-list-state.slint` (see slint-interface.ts).
  */
 describe("Slint wire enum members", () => {
   it("dashboard tab members match DashboardTab in app-state.slint", () => {
@@ -21,6 +23,30 @@ describe("Slint wire enum members", () => {
     assert.ok(values.includes("itemsToReview"));
     assert.ok(values.includes("securityAlerts"));
     assert.equal(values.length, 2);
+  });
+
+  it("pr badge kind members match PrBadgeKind in dashboard-state.slint", () => {
+    const values = Object.values(prBadgeKind) as string[];
+    for (const s of [
+      "none",
+      "needsYourReview",
+      "authorResponded",
+      "waitingOnAuthor",
+      "noResponse",
+      "approved",
+      "draft",
+    ]) {
+      assert.ok(values.includes(s), `missing ${s}`);
+    }
+    assert.equal(values.length, 7);
+  });
+
+  it("pr stat tone members match PrStatTone in dashboard-state.slint", () => {
+    const values = Object.values(prStatTone) as string[];
+    for (const s of ["neutral", "attention", "success"]) {
+      assert.ok(values.includes(s), `missing ${s}`);
+    }
+    assert.equal(values.length, 3);
   });
 
   it("authed members match Authed in app-state.slint", () => {

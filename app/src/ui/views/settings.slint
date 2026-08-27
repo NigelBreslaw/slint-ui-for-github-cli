@@ -11,7 +11,8 @@ import {
     LabelSize,
     LabelVariant,
 } from "../../../../packages/primer-slint/primer.slint";
-import { PrimerColors } from "../../../../packages/primer-slint/tokens.slint";
+import { PrimerTextInput, Size, ValidationStatus } from "../../../../packages/primer-slint/primer.slint";
+import { LayoutTokens, PrimerColors } from "../../../../packages/primer-slint/tokens.slint";
 
 export component Settings {
     width: 100%;
@@ -51,6 +52,45 @@ export component Settings {
             padding: 16px;
             width: self.preferred-width;
             height: self.preferred-height;
+
+            VerticalLayout {
+                width: 450px;
+                spacing: 12px;
+                padding-bottom: 20px;
+
+                Text {
+                    text: "PR triage";
+                    font-size: LayoutTokens.text-body-size-medium;
+                    font-weight: LayoutTokens.base-text-weight-semibold;
+                    color: PrimerColors.fgColor-default;
+                }
+
+                PrimerTextInput {
+                    width: 100%;
+                    label-text: "Repository";
+                    placeholder: "owner/name";
+                    caption: "Open pull requests from this repository are grouped in Items to review.";
+                    text: SettingsState.triage-repo-input;
+                    size: Size.medium;
+                    validation-status: SettingsState.triage-repo-error != "" ? ValidationStatus.error : ValidationStatus.none;
+                    validation-message: SettingsState.triage-repo-error;
+                    edited(text) => {
+                        SettingsState.triage-repo-edited(text);
+                    }
+                }
+
+                PrimerTextInput {
+                    width: 100%;
+                    label-text: "Core team logins";
+                    placeholder: "alice, bob, carol";
+                    caption: "Comma separated. Used by the summary tiles and the Hide core team filter; everyone else counts as external.";
+                    text: SettingsState.triage-core-team-input;
+                    size: Size.medium;
+                    edited(text) => {
+                        SettingsState.triage-core-team-edited(text);
+                    }
+                }
+            }
 
             VerticalLayout {
                 width: self.preferred-width;

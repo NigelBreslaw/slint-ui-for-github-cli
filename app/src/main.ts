@@ -16,6 +16,11 @@ import {
 import { copyTextToClipboard } from "./backend/utils/clipboard-write.ts";
 import { openUrlInBrowser } from "./backend/utils/open-url.ts";
 import { clearViewerSessionCache } from "./backend/session/viewer-session-cache.ts";
+import {
+  buildDashboardStateCallbacks,
+  clearPrTriageCache,
+  initPrTriage,
+} from "./backend/dashboard/dashboard-ui.ts";
 import type {
   AppStateHandle,
   MainWindowInstance,
@@ -24,6 +29,9 @@ import type {
   ShellDialogsStateHandle,
   SlintDataTableRow,
   SlintImportCandidateRow,
+  SlintPrThemeChoice,
+  SlintPrTriageGroup,
+  SlintPrTriageStat,
   SlintProjectBoardListRow,
   SlintReviewRequestRow,
   SlintSecurityAlertRow,
@@ -50,6 +58,11 @@ import {
 } from "./backend/settings/settings-debug-panel.ts";
 import { applySecurityAlertsRepoEdited } from "./backend/settings/settings-security-alerts-repo.ts";
 import {
+  applyPrTriageCoreTeamEdited,
+  applyPrTriageRepoEdited,
+  hydratePrTriageSettings,
+} from "./backend/settings/settings-pr-triage.ts";
+import {
   createMainWindowGeometryPersister,
   restoreMainWindowGeometry,
 } from "./backend/window/window-geometry-main.ts";
@@ -75,6 +88,23 @@ assignProperties(window.AppState, {
   projects_picker_page_size: DEFAULT_PROJECT_PICKER_PAGE_SIZE,
   review_requests_model: new slint.ArrayModel<SlintReviewRequestRow>([]),
   security_alerts_model: new slint.ArrayModel<SlintSecurityAlertRow>([]),
+});
+
+assignProperties(window.DashboardState, {
+  triage_stats: new slint.ArrayModel<SlintPrTriageStat>([]),
+  triage_groups: new slint.ArrayModel<SlintPrTriageGroup>([]),
+  triage_theme_choices: new slint.ArrayModel<SlintPrThemeChoice>([]),
+  triage_updated_label: "",
+  move_dialog_open: false,
+  move_dialog_pr_number: 0,
+  move_dialog_pr_title: "",
+  triage_filter_text: "",
+  triage_only_unanswered: false,
+  triage_hide_core_team: false,
+  triage_all_expanded: false,
+  triage_loading: false,
+  triage_total: 0,
+  triage_shown: 0,
 });
 
 assignProperties(window.TimeReportingState, {
@@ -139,6 +169,7 @@ const appStateCallbacks = {
   },
   dashboard_init: () => {
     void refreshDashboardReviewRequests(window);
+    initPrTriage(window);
   },
   dashboard_tab_changed: (tab) => {
     if (tab === dashboardTab.securityAlerts) {
@@ -165,6 +196,7 @@ const appStateCallbacks = {
   sign_out: () => {
     ghAuthLogout();
     clearViewerSessionCache();
+    clearPrTriageCache();
     clearTimeReportingSelection(window);
     void applyAuthUi(window);
   },
@@ -178,7 +210,14 @@ const settingsStateCallbacks = {
   security_alerts_repo_edited: (text: string) => {
     applySecurityAlertsRepoEdited(window, text);
   },
+  triage_repo_edited: (text: string) => {
+    applyPrTriageRepoEdited(window, text);
+  },
+  triage_core_team_edited: (text: string) => {
+    applyPrTriageCoreTeamEdited(window, text);
+  },
   settings_init: () => {
+    hydratePrTriageSettings(window);
     void loadSettingsDebugPanel(window);
   },
   settings_exited: () => {
@@ -186,6 +225,8 @@ const settingsStateCallbacks = {
   },
 } satisfies ExhaustiveAllCallbacks<SettingsStateHandle>;
 wireFunctions(window.SettingsState, settingsStateCallbacks);
+
+wireFunctions(window.DashboardState, buildDashboardStateCallbacks(window));
 
 wireFunctions(window.TimeReportingState, buildTimeReportingStateCallbacks(window));
 

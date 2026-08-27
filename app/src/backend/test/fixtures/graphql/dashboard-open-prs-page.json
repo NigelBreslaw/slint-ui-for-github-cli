@@ -1,0 +1,311 @@
+{
+  "data": {
+    "search": {
+      "issueCount": 113,
+      "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+      },
+      "nodes": [
+        {
+          "number": 13060,
+          "title": "Flexbox: report the items' preferred size on the cross axis",
+          "url": "https://github.com/slint-ui/slint/pull/13060",
+          "isDraft": false,
+          "createdAt": "2026-08-27T08:22:06Z",
+          "updatedAt": "2026-08-27T14:03:01Z",
+          "author": {
+            "login": "ogoffart",
+            "__typename": "User"
+          },
+          "repository": {
+            "nameWithOwner": "slint-ui/slint"
+          },
+          "labels": {
+            "nodes": []
+          },
+          "reviewDecision": "CHANGES_REQUESTED",
+          "reviewRequests": {
+            "nodes": []
+          },
+          "latestReviews": {
+            "nodes": [
+              {
+                "state": "COMMENTED",
+                "submittedAt": "2026-08-27T13:41:02Z",
+                "author": {
+                  "login": "dfaure-kdab",
+                  "__typename": "User"
+                }
+              }
+            ]
+          },
+          "comments": {
+            "totalCount": 1,
+            "nodes": [
+              {
+                "createdAt": "2026-08-27T14:03:01Z",
+                "author": {
+                  "login": "ogoffart",
+                  "__typename": "User"
+                }
+              }
+            ]
+          },
+          "reviewThreads": {
+            "nodes": [
+              {
+                "comments": {
+                  "nodes": [
+                    {
+                      "createdAt": "2026-08-27T13:41:02Z",
+                      "author": {
+                        "login": "dfaure-kdab",
+                        "__typename": "User"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "committedDate": "2026-08-27T08:25:05Z",
+                  "statusCheckRollup": {
+                    "state": "SUCCESS"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "number": 13046,
+          "title": "Make the wasm WebGL2 fallback optional behind a `wgpu-webgl-fallback` feature",
+          "url": "https://github.com/slint-ui/slint/pull/13046",
+          "isDraft": false,
+          "createdAt": "2026-08-26T14:10:29Z",
+          "updatedAt": "2026-08-27T07:11:27Z",
+          "author": {
+            "login": "wqkx",
+            "__typename": "User"
+          },
+          "repository": {
+            "nameWithOwner": "slint-ui/slint"
+          },
+          "labels": {
+            "nodes": []
+          },
+          "reviewDecision": null,
+          "reviewRequests": {
+            "nodes": []
+          },
+          "latestReviews": {
+            "nodes": [
+              {
+                "state": "COMMENTED",
+                "submittedAt": "2026-08-27T07:11:27Z",
+                "author": {
+                  "login": "tronical",
+                  "__typename": "User"
+                }
+              }
+            ]
+          },
+          "comments": {
+            "totalCount": 1,
+            "nodes": [
+              {
+                "createdAt": "2026-08-26T14:10:41Z",
+                "author": {
+                  "login": "CLAassistant",
+                  "__typename": "User"
+                }
+              }
+            ]
+          },
+          "reviewThreads": {
+            "nodes": [
+              {
+                "comments": {
+                  "nodes": [
+                    {
+                      "createdAt": "2026-08-27T07:06:57Z",
+                      "author": {
+                        "login": "tronical",
+                        "__typename": "User"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "committedDate": "2026-08-26T14:17:07Z",
+                  "statusCheckRollup": {
+                    "state": "PENDING"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "number": 13052,
+          "title": "core: let ContextMenuArea handle right clicks before child TouchAreas",
+          "url": "https://github.com/slint-ui/slint/pull/13052",
+          "isDraft": true,
+          "createdAt": "2026-08-26T16:47:20Z",
+          "updatedAt": "2026-08-27T07:31:35Z",
+          "author": {
+            "login": "almightychang",
+            "__typename": "User"
+          },
+          "repository": {
+            "nameWithOwner": "slint-ui/slint"
+          },
+          "labels": {
+            "nodes": []
+          },
+          "reviewDecision": "REVIEW_REQUIRED",
+          "reviewRequests": {
+            "nodes": []
+          },
+          "latestReviews": {
+            "nodes": []
+          },
+          "comments": {
+            "totalCount": 1,
+            "nodes": [
+              {
+                "createdAt": "2026-08-26T17:26:52Z",
+                "author": {
+                  "login": "CLAassistant",
+                  "__typename": "User"
+                }
+              }
+            ]
+          },
+          "reviewThreads": {
+            "nodes": []
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "committedDate": "2026-08-26T15:55:00Z",
+                  "statusCheckRollup": {
+                    "state": "SUCCESS"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "number": 12997,
+          "title": "build(deps): bump the github-actions group across 1 directory with 5 updates",
+          "url": "https://github.com/slint-ui/slint/pull/12997",
+          "isDraft": false,
+          "createdAt": "2026-08-24T11:41:50Z",
+          "updatedAt": "2026-08-26T16:24:12Z",
+          "author": {
+            "login": "dependabot",
+            "__typename": "Bot"
+          },
+          "repository": {
+            "nameWithOwner": "slint-ui/slint"
+          },
+          "labels": {
+            "nodes": [
+              {
+                "name": "dependencies"
+              },
+              {
+                "name": "github_actions"
+              }
+            ]
+          },
+          "reviewDecision": "REVIEW_REQUIRED",
+          "reviewRequests": {
+            "nodes": []
+          },
+          "latestReviews": {
+            "nodes": []
+          },
+          "comments": {
+            "totalCount": 0,
+            "nodes": []
+          },
+          "reviewThreads": {
+            "nodes": []
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "committedDate": "2026-08-26T16:24:10Z",
+                  "statusCheckRollup": {
+                    "state": "SUCCESS"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "number": 13067,
+          "title": "Rename `set-selection-offsets()` parameters to `anchor` and `focus`",
+          "url": "https://github.com/slint-ui/slint/pull/13067",
+          "isDraft": false,
+          "createdAt": "2026-08-27T14:01:42Z",
+          "updatedAt": "2026-08-27T14:01:42Z",
+          "author": {
+            "login": "tronical",
+            "__typename": "User"
+          },
+          "repository": {
+            "nameWithOwner": "slint-ui/slint"
+          },
+          "labels": {
+            "nodes": []
+          },
+          "reviewDecision": "REVIEW_REQUIRED",
+          "reviewRequests": {
+            "nodes": []
+          },
+          "latestReviews": {
+            "nodes": []
+          },
+          "comments": {
+            "totalCount": 0,
+            "nodes": []
+          },
+          "reviewThreads": {
+            "nodes": []
+          },
+          "commits": {
+            "nodes": [
+              {
+                "commit": {
+                  "committedDate": "2026-08-27T13:57:13Z",
+                  "statusCheckRollup": {
+                    "state": "PENDING"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {}
+      ]
+    }
+  }
+}

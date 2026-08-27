@@ -1,0 +1,111 @@
+import { DashboardState } from "../../bridges/slint/dashboard-state.slint";
+import {
+    ActionListRow,
+    Button,
+    ModalOverlay,
+    OverlayAlign,
+    OverlayHeight,
+    OverlayWidth,
+} from "../../../../packages/primer-slint/primer.slint";
+import { DialogTokens, LayoutTokens, PrimerColors } from "../../../../packages/primer-slint/tokens.slint";
+
+/// "Move to group…" for one pull request: pins it to a theme, or clears the pin so the theme
+/// rules decide again. One shared dialog rather than a menu per row — there can be hundreds.
+export component PrTriageMoveOverlay {
+    move-dialog := ModalOverlay {
+        width-preset: OverlayWidth.medium;
+        height-preset: OverlayHeight.large;
+        align-preset: OverlayAlign.center;
+        panel-padding: DialogTokens.body-padding;
+        closed => {
+            DashboardState.move-dialog-open = false;
+        }
+
+        VerticalLayout {
+            width: 100%;
+            height: 100%;
+            spacing: 12px;
+
+            VerticalLayout {
+                width: 100%;
+                spacing: 4px;
+
+                Text {
+                    text: "Move to group";
+                    font-size: LayoutTokens.text-body-size-medium;
+                    font-weight: LayoutTokens.base-text-weight-semibold;
+                    color: PrimerColors.fgColor-default;
+                }
+
+                Text {
+                    text: "#" + DashboardState.move-dialog-pr-number + " " + DashboardState.move-dialog-pr-title;
+                    font-size: LayoutTokens.text-body-size-small;
+                    color: PrimerColors.fgColor-muted;
+                    wrap: word-wrap;
+                }
+            }
+
+            // The panel sizes to its content, so a bare `vertical-stretch` here resolves to zero
+            // (a Flickable has no preferred height of its own). Give the list an explicit height.
+            Rectangle {
+                vertical-stretch: 1;
+                width: 100%;
+                min-height: 320px;
+                clip: true;
+
+                choices-flick := Flickable {
+                    width: parent.width;
+                    height: parent.height;
+                    viewport-width: self.width;
+                    viewport-height: choices.preferred-height;
+
+                    choices := VerticalLayout {
+                        width: choices-flick.width;
+
+                        ActionListRow {
+                            width: 100%;
+                            label: "Use the theme rules";
+                            description: "Clears the pin for this pull request.";
+                            clicked => {
+                                DashboardState.triage-move-to-group(DashboardState.move-dialog-pr-number, "");
+                                move-dialog.close();
+                            }
+                        }
+
+                        for choice[ix] in DashboardState.triage-theme-choices: ActionListRow {
+                            width: 100%;
+                            label: choice.label;
+                            show-divider: true;
+                            clicked => {
+                                DashboardState.triage-move-to-group(DashboardState.move-dialog-pr-number, choice.id);
+                                move-dialog.close();
+                            }
+                        }
+                    }
+                }
+            }
+
+            HorizontalLayout {
+                width: 100%;
+                alignment: end;
+
+                Button {
+                    label: "Cancel";
+                    clicked => {
+                        move-dialog.close();
+                    }
+                }
+            }
+        }
+    }
+
+    property <bool> open-sync: DashboardState.move-dialog-open;
+
+    changed open-sync => {
+        if open-sync {
+            move-dialog.show();
+        } else {
+            move-dialog.close();
+        }
+    }
+}

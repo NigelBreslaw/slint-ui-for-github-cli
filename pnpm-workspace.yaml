@@ -10,6 +10,7 @@ catalog:
   oxlint: "1.65.0"
   typescript: "6.0.3"
   slint-ui: "1.17.0"
+  slint-ui-dev: "1.17.0"
   cross-env: "10.1.0"
 
 allowBuilds:
@@ -17,5 +18,6 @@ allowBuilds:
   esbuild: true
   sharp: true
   slint-ui: true
+  slint-ui-dev: true
 
 savePrefix: ""
